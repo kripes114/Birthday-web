@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Boin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-burgundy: #650D20;
+      --bg-deep: #4A0816;
+      --gold: #EED291;
+      --gold-bright: #FFD97D;
+      --ivory: #FFF8F0;
+      --sky-blue: #A7D8F0;
+      --cornflower: #6495ED;
+      --deep-sky: #00BFFF;
+      --ice-blue: #B9C8FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-burgundy);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      touch-action: none;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sound-pill {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 100;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(238, 210, 145, 0.45);
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .sound-pill.hidden {
+      opacity: 0;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease;
+      z-index: 2;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    #butterflyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .question-overlay {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 34px;
+      text-align: center;
+      background: rgba(101, 13, 32, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(238, 210, 145, 0.38);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .question-overlay.hidden {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .question-two {
+      position: fixed;
+      bottom: 6vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 420px);
+    }
+
+    .question-two.hidden {
+      transform: translateX(-50%) translateY(24px);
+    }
+
+    .royal-question {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.45rem, 3.8vw, 2.35rem);
+      font-weight: 600;
+      color: var(--ivory);
+      letter-spacing: 0.06em;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 18px rgba(238, 210, 145, 0.25);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      min-height: 54px;
+      position: relative;
+    }
+
+    .royal-btn {
+      min-width: 120px;
+      padding: 12px 32px;
+      border-radius: 999px;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      border: 1.5px solid var(--gold);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .yes-btn {
+      background: linear-gradient(135deg, #F5DC9B 0%, #D4AF37 100%);
+      color: var(--bg-deep);
+      box-shadow: 0 8px 26px rgba(212, 175, 55, 0.38);
+      position: relative;
+      z-index: 35;
+    }
+
+    .yes-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 12px 32px rgba(255, 217, 125, 0.55);
+    }
+
+    .no-btn {
+      background: rgba(74, 8, 22, 0.85);
+      color: var(--gold);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1), top 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+      z-index: 40;
+    }
+
+    .no-btn.escaping {
+      position: fixed;
+      margin: 0;
+    }
+
+    #sceneBirthday {
+      background-color: var(--bg-burgundy);
+    }
+
+    .darkness-overlay {
+      position: fixed;
+      inset: 0;
+      background: #090205;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2.6s ease;
+      z-index: 15;
+    }
+
+    .darkness-overlay.active {
+      opacity: 0.84;
+    }
+
+    .birthday-content {
+      position: relative;
+      z-index: 18;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      gap: 18px;
+    }
+
+    .royal-heading {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.85rem, 5vw, 3.4rem);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 26px rgba(238, 210, 145, 0.35);
+      opacity: 0;
+      transform: translateY(-16px);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+
+    .royal-heading.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cake-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .cake-wrapper {
+      position: relative;
+      width: min(90vw, 440px);
+      aspect-ratio: 3 / 4;
+      max-height: 68vh;
+      border-radius: 18px;
+      overflow: visible;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(238, 210, 145, 0.35);
+      transition: transform 1.4s ease, opacity 1.4s ease;
+    }
+
+    .cake-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+      display: block;
+      user-select: none;
+    }
+
+    .board-text-patch {
+      position: absolute;
+      left: 3%;
+      bottom: 2.2%;
+      width: 39%;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(233, 232, 229, 0.96), rgba(215, 213, 209, 0.97));
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+      transform: rotate(-8deg);
+      transform-origin: left bottom;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      line-height: 1.08;
+      pointer-events: none;
+    }
+
+    .board-main-text {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+      color: #166596;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .board-sub-text {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.55rem, 1.5vw, 0.72rem);
+      font-weight: 700;
+      color: #2076AD;
+      letter-spacing: 0.08em;
+      margin-top: 1px;
+    }
+
+    .bakery-credit {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 248, 240, 0.88);
+      color: #650D20;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.68rem, 1.7vw, 0.82rem);
+      font-weight: 600;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .candle-assembly {
+      position: absolute;
+      top: 22%;
+      left: 52%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .candle-wax {
+      position: absolute;
+      bottom: 0;
+      width: 11px;
+      height: 44px;
+      border-radius: 3px 3px 2px 2px;
+      background: linear-gradient(90deg, #FDE8C8, #FFFFFF 45%, #E7CFA8);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .candle-wick {
+      position: absolute;
+      bottom: 44px;
+      width: 2px;
+      height: 8px;
+      background: #231815;
+    }
+
+    .candle-glow {
+      position: absolute;
+      bottom: 42px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 210, 110, 0.65) 0%, rgba(255, 140, 30, 0.25) 35%, rgba(255, 120, 20, 0) 70%);
+      transform: translateY(35%);
+      animation: glowPulse 1.8s ease-in-out infinite alternate;
+      transition: opacity 0.9s ease;
+    }
+
+    .candle-flame {
+      position: absolute;
+      bottom: 50px;
+      width: 16px;
+      height: 28px;
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: radial-gradient(circle at 50% 72%, #FFF9D6 10%, #FFB703 55%, #FB5607 100%);
+      box-shadow: 0 0 18px #FFB703, 0 0 36px rgba(255, 140, 0, 0.8);
+      transform-origin: center bottom;
+      animation: flicker 0.14s infinite alternate ease-in-out;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .flame-inner {
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 12px;
+      border-radius: 50%;
+      background: #FFFDF0;
+    }
+
+    .candle-assembly.extinguished .candle-flame,
+    .candle-assembly.extinguished .candle-glow {
+      opacity: 0;
+      transform: scale(0.1);
+    }
+
+    .smoke-canvas {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1, 1) rotate(-2deg); }
+      50% { transform: scale(0.95, 1.07) rotate(2deg); }
+      100% { transform: scale(1.04, 0.96) rotate(-1deg); }
+    }
+
+    @keyframes glowPulse {
+      0% { transform: translateY(35%) scale(0.95); opacity: 0.78; }
+      100% { transform: translateY(35%) scale(1.1); opacity: 1; }
+    }
+
+    .cut-line {
+      position: absolute;
+      top: 44%;
+      left: 16%;
+      width: 0%;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(167,216,240,0.85), rgba(255,217,125,0.9));
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(255, 217, 125, 0.8);
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    .cake-slice {
+      position: absolute;
+      right: -18px;
+      top: 52%;
+      width: 78px;
+      height: 70px;
+      z-index: 24;
+      transform: translateX(0) rotate(0deg);
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    .cake-slice.hidden {
+      opacity: 0;
+    }
+
+    .cake-slice.separated {
+      opacity: 1;
+      transform: translateX(52px) translateY(12px) rotate(11deg);
+    }
+
+    .slice-top {
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(135deg, #FFFFFF, #CFE9FA);
+      clip-path: polygon(0 100%, 100% 35%, 22% 0);
+      border-bottom: 2px solid #75BFE8;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+    }
+
+    .slice-side {
+      width: 100%;
+      height: 46px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #F8FAFC 24%, #64B5E5 24%, #64B5E5 42%, #FFF3E0 42%, #FFF3E0 70%, #64B5E5 70%, #64B5E5 100%);
+      clip-path: polygon(0 0, 100% 0, 86% 100%, 6% 100%);
+      border-radius: 0 0 6px 6px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .knife {
+      position: absolute;
+      left: -34px;
+      top: 46%;
+      width: 165px;
+      height: 36px;
+      cursor: grab;
+      z-index: 28;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+      transition: opacity 0.6s ease;
+      touch-action: none;
+    }
+
+    .knife:active {
+      cursor: grabbing;
+    }
+
+    .knife.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cut-hint {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-align: center;
+      animation: gentlePulse 1.8s ease-in-out infinite;
+      transition: opacity 0.6s ease;
+    }
+
+    .cut-hint.hidden {
+      opacity: 0;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    #sceneCelebration {
+      background-color: var(--bg-burgundy);
+    }
+
+    #celebrationCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 520px) {
+      .cake-wrapper {
+        width: min(86vw, 330px);
+        max-height: 58vh;
+      }
+
+      .knife {
+        width: 130px;
+        left: -20px;
+      }
+
+      .cake-slice.separated {
+        transform: translateX(30px) translateY(8px) rotate(10deg);
+      }
+
+      .question-overlay {
+        padding: 20px 22px;
+        gap: 18px;
+      }
+
+      .royal-btn {
+        min-width: 102px;
+        padding: 10px 24px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div id="soundPrompt" class="sound-pill">Tap anywhere for full sound effects</div>
+
+  <section id="sceneButterfly" class="scene active">
+    <canvas id="butterflyCanvas"></canvas>
+    <div id="questionOne" class="question-overlay hidden">
+      <h2 class="royal-question">Do You Want More?</h2>
+      <div class="btn-group">
+        <button id="yesBtn1" class="royal-btn yes-btn" type="button">YES</button>
+        <button id="noBtn1" class="royal-btn no-btn" type="button">NO</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="sceneBirthday" class="scene">
+    <div id="darknessOverlay" class="darkness-overlay"></div>
+
+    <div class="birthday-content">
+      <h1 id="mainHeading" class="royal-heading">Happy Birthday Boin</h1>
+
+      <div id="cakeStage" class="cake-stage">
+        <div id="cakeWrapper" class="cake-wrapper">
+          <img id="cakeImg" src="assets/cake.jpg" alt="Birthday Cake" class="cake-img" draggable="false" />
+
+          <div class="board-text-patch" aria-hidden="true">
+            <span class="board-main-text">Happy Birthday Boin</span>
+            <span class="board-sub-text">Happy 19</span>
+          </div>
+
+          <div class="bakery-credit">debosri_cake_gallery</div>
+
+          <div id="candleAssembly" class="candle-assembly">
+            <div class="candle-wax"></div>
+            <div class="candle-wick"></div>
+            <div id="candleGlow" class="candle-glow"></div>
+            <div id="candleFlame" class="candle-flame">
+              <div class="flame-inner"></div>
+            </div>
+            <canvas id="smokeCanvas" class="smoke-canvas" width="120" height="180"></canvas>
+          </div>
+
+          <div id="cutLine" class="cut-line hidden"></div>
+
+          <div id="cakeSlice" class="cake-slice hidden" aria-hidden="true">
+            <div class="slice-top"></div>
+            <div class="slice-side"></div>
+          </div>
+
+          <div id="knife" class="knife hidden" title="Drag across the cake to cut">
+            <svg viewBox="0 0 220 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 18C12 14 16 11 22 11H76C80 11 82 14 82 18V26C82 30 78 33 74 33H22C16 33 12 30 12 26V18Z" fill="#3B2314"/>
+              <path d="M16 15H78V20H16V15Z" fill="#5C3A21" opacity="0.6"/>
+              <circle cx="28" cy="22" r="2.6" fill="#D4AF37"/>
+              <circle cx="62" cy="22" r="2.6" fill="#D4AF37"/>
+              <rect x="80" y="13" width="6" height="18" rx="1.5" fill="#D4AF37"/>
+              <path d="M86 15H206C212 15 216 17 218 19C205 28 182 31 150 31H86V15Z" fill="url(#bladeGrad)"/>
+              <path d="M86 15H206C210 15 214 16.5 217 18.5H86V15Z" fill="#FFFFFF" opacity="0.65"/>
+              <defs>
+                <linearGradient id="bladeGrad" x1="86" y1="15" x2="86" y2="31" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#E5E9F0"/>
+                  <stop offset="0.5" stop-color="#F8FAFC"/>
+                  <stop offset="1" stop-color="#94A3B8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <p id="cutHint" class="cut-hint hidden">Drag the knife across the cake</p>
+      </div>
+
+      <div id="questionTwo" class="question-overlay question-two hidden">
+        <h2 class="royal-question">Are You Happy?</h2>
+        <div class="btn-group">
+          <button id="yesBtn2" class="royal-btn yes-btn" type="button">YES</button>
+          <button id="noBtn2" class="royal-btn no-btn" type="button">NO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sceneCelebration" class="scene">
+    <canvas id="celebrationCanvas"></canvas>
+  </section>
+
+  <script>
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.unlocked = false;
+      }
+
+      unlock() {
+        if (this.unlocked) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        this.ctx = new AudioContext();
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        this.unlocked = true;
+        const pill = document.getElementById("soundPrompt");
+        if (pill) pill.classList.add("hidden");
+      }
+
+      playClick() {
+        if (!this.unlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      playButterflyFlutter() {
+        if (!this.unlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.6;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(900, now);
+        filter.Q.setValueAtTime(3.2, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playCandleBurn() {
+        if (!this.unlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 4.2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.996 ? 0.9 : 0.08);
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(750, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      playCandleBlow() {
+        if (!this.unlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.8;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(600, now);
+        filter.frequency.exponentialRampToValueAtTime(180, now + 0.75);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      playCakeCut() {
+        if (!this.unlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.35;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(1400, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      playFireworkPop() {
+        if (!this.unlocked || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.25);
+        gain.gain.setValueAtTime(0.34, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+
+        const bufSize = this.ctx.sampleRate * 0.5;
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) d[i] = Math.random() * 2 - 1;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(2200, now);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.22, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        noise.connect(filter);
+        filter.connect(ng);
+        ng.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    const sfx = new SoundFX();
+    ["pointerdown", "touchstart", "click"].forEach((evt) => {
+      window.addEventListener(evt, () => sfx.unlock(), { once: true, passive: true });
+    });
+
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let bgParticles = [];
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    resizeBg();
+    window.addEventListener("resize", resizeBg);
+
+    for (let i = 0; i < 42; i++) {
+      bgParticles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.8 + 0.6,
+        vy: Math.random() * 0.35 + 0.1,
+        alpha: Math.random() * 0.6 + 0.15
+      });
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (const p of bgParticles) {
+        p.y -= p.vy;
+        if (p.y < -10) {
+          p.y = bgCanvas.height + 10;
+          p.x = Math.random() * bgCanvas.width;
+        }
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(238, 210, 145, ${p.alpha})`;
+        bgCtx.fill();
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    const BLUE_PALETTE = ["#A7D8F0", "#6495ED", "#00BFFF", "#B9C8FF"];
+    const bCanvas = document.getElementById("butterflyCanvas");
+    const bCtx = bCanvas.getContext("2d");
+    let butterflies = [];
+    let butterflyPhase = "roam";
+    let phaseStartTime = performance.now();
+    let questionOneShown = false;
+
+    function resizeButterfly() {
+      bCanvas.width = window.innerWidth;
+      bCanvas.height = window.innerHeight;
+    }
+    resizeButterfly();
+    window.addEventListener("resize", resizeButterfly);
+
+    function drawButterflyShape(ctx, x, y, size, flap, color, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const wingScale = 0.28 + Math.abs(Math.sin(flap)) * 0.72;
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = size * 0.8;
+
+      ctx.save();
+      ctx.scale(wingScale, 1);
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.55, -size * 0.15, size * 0.65, size * 0.45, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-size * 0.4, size * 0.35, size * 0.42, size * 0.3, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.scale(wingScale, 1);
+      ctx.beginPath();
+      ctx.ellipse(size * 0.55, -size * 0.15, size * 0.65, size * 0.45, 0.35, 0, Math.PI * 2);
+      ctx.ellipse(size * 0.4, size * 0.35, size * 0.42, size * 0.3, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function samplePortraitTargets(img, count) {
+      const off = document.createElement("canvas");
+      const w = 120;
+      const h = 150;
+      off.width = w;
+      off.height = h;
+      const oCtx = off.getContext("2d");
+      oCtx.drawImage(img, 0, 0, w, h);
+      const data = oCtx.getImageData(0, 0, w, h).data;
+
+      const candidates = [];
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const i = (y * w + x) * 4;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const brightness = (r * 0.299 + g * 0.587 + b * 0.114);
+          if (brightness > 38) {
+            candidates.push({ nx: x / w - 0.5, ny: y / h - 0.5, b: brightness / 255 });
+          }
+        }
+      }
+
+      const displayH = Math.min(window.innerHeight * 0.66, 480);
+      const displayW = displayH * (w / h);
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+
+      const targets = [];
+      for (let i = 0; i < count; i++) {
+        const pick = candidates[Math.floor((i / count) * candidates.length)] || { nx: 0, ny: 0, b: 0.8 };
+        targets.push({
+          x: cx + pick.nx * displayW,
+          y: cy + pick.ny * displayH,
+          size: 2.6 + pick.b * 3.8
+        });
+      }
+      return targets;
+    }
+
+    function initButterflies(targets) {
+      const isMobile = window.innerWidth < 600;
+      const count = targets ? targets.length : (isMobile ? 240 : 420);
+      butterflies = [];
+
+      for (let i = 0; i < count; i++) {
+        const color = BLUE_PALETTE[i % BLUE_PALETTE.length];
+        const t = targets ? targets[i] : {
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 240,
+          y: window.innerHeight / 2 + (Math.random() - 0.5) * 280,
+          size: Math.random() * 4 + 3
+        };
+        butterflies.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: (Math.random() - 0.5) * 3.2,
+          tx: t.x,
+          ty: t.y,
+          size: t.size,
+          baseSize: Math.random() * 5 + 4,
+          color,
+          flap: Math.random() * Math.PI * 2,
+          flapSpeed: Math.random() * 0.14 + 0.12
+        });
+      }
+    }
+
+    const portraitImg = new Image();
+    portraitImg.crossOrigin = "anonymous";
+    portraitImg.src = "assets/sister.jpg";
+    portraitImg.onload = () => {
+      const count = window.innerWidth < 600 ? 280 : 520;
+      const targets = samplePortraitTargets(portraitImg, count);
+      initButterflies(targets);
+    };
+    portraitImg.onerror = () => {
+      initButterflies(null);
+    };
+
+    function animateButterflies() {
+      bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+      const elapsed = (performance.now() - phaseStartTime) / 1000;
+
+      if (butterflyPhase === "roam" && elapsed > 3.2) {
+        butterflyPhase = "form";
+        phaseStartTime = performance.now();
+        sfx.playButterflyFlutter();
+      } else if (butterflyPhase === "form" && elapsed > 3.8) {
+        butterflyPhase = "hold";
+        phaseStartTime = performance.now();
+      } else if (butterflyPhase === "hold" && elapsed > 5.0 && !questionOneShown) {
+        questionOneShown = true;
+        document.getElementById("questionOne").classList.remove("hidden");
+      }
+
+      for (const bf of butterflies) {
+        bf.flap += bf.flapSpeed;
+
+        if (butterflyPhase === "roam") {
+          bf.x += bf.vx;
+          bf.y += bf.vy;
+          if (bf.x < -30) bf.x = bCanvas.width + 30;
+          if (bf.x > bCanvas.width + 30) bf.x = -30;
+          if (bf.y < -30) bf.y = bCanvas.height + 30;
+          if (bf.y > bCanvas.height + 30) bf.y = -30;
+          const angle = Math.atan2(bf.vy, bf.vx) + Math.PI / 2;
+          drawButterflyShape(bCtx, bf.x, bf.y, bf.baseSize, bf.flap, bf.color, angle);
+        } else if (butterflyPhase === "form" || butterflyPhase === "hold") {
+          bf.x += (bf.tx - bf.x) * 0.055;
+          bf.y += (bf.ty - bf.y) * 0.055;
+          const sway = butterflyPhase === "hold" ? Math.sin(bf.flap * 0.35) * 0.9 : 0;
+          drawButterflyShape(bCtx, bf.x + sway, bf.y, bf.size, bf.flap, bf.color, 0);
+        } else if (butterflyPhase === "scatter") {
+          bf.x += bf.vx * 3.4;
+          bf.y += bf.vy * 3.4;
+          const angle = Math.atan2(bf.vy, bf.vx) + Math.PI / 2;
+          drawButterflyShape(bCtx, bf.x, bf.y, bf.baseSize, bf.flap, bf.color, angle);
+        }
+      }
+
+      if (document.getElementById("sceneButterfly").classList.contains("active")) {
+        requestAnimationFrame(animateButterflies);
+      }
+    }
+    animateButterflies();
+
+    function setupEscapingButton(noBtn, yesBtn) {
+      function moveAway(pointerX, pointerY) {
+        const pad = 20;
+        const rect = noBtn.getBoundingClientRect();
+        const yesRect = yesBtn.getBoundingClientRect();
+        const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+        const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+
+        noBtn.classList.add("escaping");
+
+        let newX = pad;
+        let newY = pad;
+        let tries = 0;
+
+        while (tries < 40) {
+          newX = pad + Math.random() * (maxX - pad);
+          newY = pad + Math.random() * (maxY - pad);
+
+          const distPointer = Math.hypot(newX + rect.width / 2 - pointerX, newY + rect.height / 2 - pointerY);
+          const overlapsYes =
+            newX < yesRect.right + 28 &&
+            newX + rect.width > yesRect.left - 28 &&
+            newY < yesRect.bottom + 28 &&
+            newY + rect.height > yesRect.top - 28;
+
+          if (distPointer > 130 && !overlapsYes) break;
+          tries++;
+        }
+
+        noBtn.style.left = `${newX}px`;
+        noBtn.style.top = `${newY}px`;
+      }
+
+      window.addEventListener("mousemove", (e) => {
+        if (noBtn.offsetParent === null) return;
+        const rect = noBtn.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+        if (dist < 105) {
+          moveAway(e.clientX, e.clientY);
+        }
+      });
+
+      noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        moveAway(touch.clientX, touch.clientY);
+      }, { passive: false });
+
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        moveAway(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+      });
+    }
+
+    setupEscapingButton(document.getElementById("noBtn1"), document.getElementById("yesBtn1"));
+    setupEscapingButton(document.getElementById("noBtn2"), document.getElementById("yesBtn2"));
+
+    document.getElementById("yesBtn1").addEventListener("click", () => {
+      sfx.unlock();
+      sfx.playClick();
+      sfx.playButterflyFlutter();
+
+      butterflyPhase = "scatter";
+      document.getElementById("questionOne").classList.add("hidden");
+
+      setTimeout(() => {
+        document.getElementById("sceneButterfly").classList.remove("active");
+        document.getElementById("sceneBirthday").classList.add("active");
+        document.getElementById("mainHeading").classList.add("visible");
+        startCandleSequence();
+      }, 1100);
+    });
+
+    function startSmokeAnimation() {
+      const sCanvas = document.getElementById("smokeCanvas");
+      const sCtx = sCanvas.getContext("2d");
+      const puffs = [];
+      const startTime = performance.now();
+
+      function tick() {
+        sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+        const elapsed = (performance.now() - startTime) / 1000;
+
+        if (elapsed < 3.5 && Math.random() < 0.45) {
+          puffs.push({
+            x: sCanvas.width / 2 + (Math.random() - 0.5) * 6,
+            y: sCanvas.height - 10,
+            r: 4,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: -(Math.random() * 1.4 + 0.9),
+            alpha: 0.55
+          });
+        }
+
+        for (let i = puffs.length - 1; i >= 0; i--) {
+          const p = puffs[i];
+          p.x += p.vx + Math.sin(p.y * 0.06) * 0.28;
+          p.y += p.vy;
+          p.r += 0.22;
+          p.alpha -= 0.008;
+          if (p.alpha <= 0) {
+            puffs.splice(i, 1);
+            continue;
+          }
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(235, 235, 240, ${p.alpha})`;
+          sCtx.fill();
+        }
+
+        if (puffs.length > 0 || elapsed < 3.5) {
+          requestAnimationFrame(tick);
+        }
+      }
+      tick();
+    }
+
+    function startCandleSequence() {
+      const darkOverlay = document.getElementById("darknessOverlay");
+      const candle = document.getElementById("candleAssembly");
+
+      setTimeout(() => {
+        darkOverlay.classList.add("active");
+        sfx.playCandleBurn();
+      }, 1200);
+
+      setTimeout(() => {
+        candle.classList.add("extinguished");
+        sfx.playCandleBlow();
+        startSmokeAnimation();
+      }, 6200);
+
+      setTimeout(() => {
+        darkOverlay.classList.remove("active");
+        document.getElementById("knife").classList.remove("hidden");
+        document.getElementById("cutHint").classList.remove("hidden");
+      }, 8000);
+    }
+
+    const knife = document.getElementById("knife");
+    const cakeWrapper = document.getElementById("cakeWrapper");
+    const cutLine = document.getElementById("cutLine");
+    const cakeSlice = document.getElementById("cakeSlice");
+    const cutHint = document.getElementById("cutHint");
+
+    let isDragging = false;
+    let cakeCutDone = false;
+    let dragProgress = 0;
+
+    function updateKnifeDrag(clientX) {
+      if (cakeCutDone) return;
+      const rect = cakeWrapper.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width - 30, clientX - rect.left));
+      const pct = relX / (rect.width - 30);
+
+      knife.style.left = `${relX - 40}px`;
+      cutLine.classList.remove("hidden");
+      cutLine.style.width = `${Math.min(72, pct * 78)}%`;
+
+      if (pct > dragProgress) dragProgress = pct;
+
+      if (dragProgress >= 0.72) {
+        cakeCutDone = true;
+        isDragging = false;
+        sfx.playCakeCut();
+        cutHint.classList.add("hidden");
+        knife.classList.add("hidden");
+        cakeSlice.classList.remove("hidden");
+        requestAnimationFrame(() => cakeSlice.classList.add("separated"));
+
+        setTimeout(() => {
+          document.getElementById("questionTwo").classList.remove("hidden");
+        }, 1500);
+      }
+    }
+
+    knife.addEventListener("mousedown", (e) => {
+      if (cakeCutDone) return;
+      sfx.unlock();
+      isDragging = true;
+      updateKnifeDrag(e.clientX);
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (isDragging) updateKnifeDrag(e.clientX);
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+    });
+
+    knife.addEventListener("touchstart", (e) => {
+      if (cakeCutDone) return;
+      sfx.unlock();
+      isDragging = true;
+      updateKnifeDrag(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (isDragging && e.touches[0]) {
+        updateKnifeDrag(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      isDragging = false;
+    });
+
+    document.getElementById("yesBtn2").addEventListener("click", () => {
+      sfx.unlock();
+      sfx.playClick();
+      document.getElementById("questionTwo").classList.add("hidden");
+      document.getElementById("sceneBirthday").classList.remove("active");
+      document.getElementById("sceneCelebration").classList.add("active");
+      startCelebration();
+    });
+
+    function startCelebration() {
+      const cCanvas = document.getElementById("celebrationCanvas");
+      const cCtx = cCanvas.getContext("2d");
+
+      function resizeCel() {
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+      }
+      resizeCel();
+      window.addEventListener("resize", resizeCel);
+
+      const colors = ["#FFD97D", "#A7D8F0", "#6495ED", "#00BFFF", "#B9C8FF", "#FF8FA3", "#FFF8F0"];
+      const fireworks = [];
+      const confetti = [];
+
+      for (let i = 0; i < 140; i++) {
+        confetti.push({
+          x: Math.random() * cCanvas.width,
+          y: Math.random() * -cCanvas.height,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 12 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: Math.random() * 2.4 + 1.4,
+          vx: (Math.random() - 0.5) * 1.4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14
+        });
+      }
+
+      function spawnFirework() {
+        const cx = Math.random() * cCanvas.width * 0.78 + cCanvas.width * 0.11;
+        const cy = Math.random() * cCanvas.height * 0.48 + cCanvas.height * 0.12;
+        const col = colors[Math.floor(Math.random() * colors.length)];
+        sfx.playFireworkPop();
+        for (let i = 0; i < 58; i++) {
+          const ang = (Math.PI * 2 * i) / 58;
+          const spd = Math.random() * 4.8 + 1.8;
+          fireworks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            alpha: 1,
+            color: col,
+            size: Math.random() * 2.8 + 1.2
+          });
+        }
+      }
+
+      spawnFirework();
+      setInterval(spawnFirework, 1150);
+
+      function animateCel() {
+        cCtx.fillStyle = "rgba(101, 13, 32, 0.22)";
+        cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height);
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const f = fireworks[i];
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vy += 0.045;
+          f.alpha -= 0.013;
+          if (f.alpha <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+          cCtx.beginPath();
+          cCtx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+          cCtx.fillStyle = f.color;
+          cCtx.globalAlpha = f.alpha;
+          cCtx.fill();
+        }
+        cCtx.globalAlpha = 1;
+
+        for (const c of confetti) {
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rot += c.vrot;
+          if (c.y > cCanvas.height + 20) {
+            c.y = -20;
+            c.x = Math.random() * cCanvas.width;
+          }
+          cCtx.save();
+          cCtx.translate(c.x, c.y);
+          cCtx.rotate(c.rot);
+          cCtx.fillStyle = c.color;
+          cCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          cCtx.restore();
+        }
+
+        requestAnimationFrame(animateCel);
+      }
+      animateCel();
+    }
+  </script>
+</body>
+</html>
